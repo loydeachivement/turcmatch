@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turkish–English Word Matching Game</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --accent: #4f46e5;
+      --accent-soft: #e0e7ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-border: #4ade80;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --error-border: #f87171;
+      --hint: #d97706;
+      --hint-bg: #fef3c7;
+      --hint-border: #fbbf24;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 3px 0 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .pool-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Controls Bar */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+      flex: 1 1 140px;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 2 1 280px;
+      justify-content: flex-end;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: #4338ca;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-hint {
+      background: var(--hint-bg);
+      color: #92400e;
+      border-color: var(--hint-border);
+    }
+    .btn-hint:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    /* HUD */
+    .hud {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat .val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .stat .lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat.stat-ok .val { color: var(--success); }
+    .stat.stat-err .val { color: var(--error); }
+    .stat.stat-streak .val { color: var(--accent); }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--border-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Correction / Feedback Banner */
+    .feedback {
+      min-height: 46px;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .feedback.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #7f1d1d;
+    }
+
+    .feedback.info {
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: #78350f;
+    }
+
+    .feedback .icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .feedback .msg strong {
+      font-weight: 800;
+    }
+
+    /* Game Board */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .column {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px 6px 4px;
+      border-bottom: 2px solid var(--border-soft);
+      margin-bottom: 2px;
+    }
+
+    .col-header h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .col-header.en h2 {
+      color: var(--accent);
+    }
+
+    .col-header span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .word-card {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border-soft);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .word-card:hover:not(.matched):not(:disabled) {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .word-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    }
+
+    .word-card.matched {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: #14532d;
+      cursor: default;
+      opacity: 0.9;
+      animation: popMatch 0.35s ease;
+    }
+
+    .word-card.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: #7f1d1d;
+      animation: shake 0.42s ease;
+    }
+
+    .word-card.hint-highlight {
+      border-color: var(--hint);
+      background: var(--hint-bg);
+      color: #78350f;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+      animation: pulseHint 0.9s ease infinite alternate;
+    }
+
+    .word-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .word-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      overflow-wrap: break-word;
+    }
+
+    .word-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .speak-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .speak-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .status-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    /* Review Mistakes Drawer */
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .review-card.visible {
+      display: block;
+    }
+
+    .review-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.95rem;
+      color: var(--error);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .review-chip {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #7f1d1d;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .review-chip strong {
+      color: #450a0a;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: popMatch 0.25s ease;
+    }
+
+    .modal h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+
+    .modal p.subtitle {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .modal-stat .m-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .modal-stat .m-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .modal-missed {
+      margin-bottom: 18px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+    }
+
+    .modal-missed h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .missed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .missed-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .missed-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .missed-table td.tr-col {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .missed-table td.en-col {
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes popMatch {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulseHint {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+
+    /* Mobile polish */
+    @media (max-width: 680px) {
+      .app {
+        padding: 10px;
+        gap: 10px;
+      }
+      .header {
+        padding: 12px 14px;
+      }
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .board {
+        gap: 8px;
+      }
+      .column {
+        padding: 8px;
+      }
+      .word-card {
+        padding: 8px 9px;
+        min-height: 52px;
+      }
+      .word-text {
+        font-size: 0.88rem;
+      }
+      .speak-btn {
+        padding: 5px 6px;
+        font-size: 0.82rem;
+      }
+      .btn-row {
+        justify-content: stretch;
+      }
+      .btn-row button {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>Turkish–English Word Matching Game</h1>
+        <p>Match each Turkish word or phrase with its English meaning. Wrong guesses are corrected immediately.</p>
+      </div>
+      <div class="pool-badge" id="poolBadge">0 words loaded</div>
+    </header>
+
+    <section class="controls-card" aria-label="Game controls">
+      <div class="control-group">
+        <label for="categorySelect">Word Pool</label>
+        <select id="categorySelect">
+          <option value="all">All Words (List 1 &amp; 2)</option>
+          <option value="list1">List 1 Only</option>
+          <option value="list2">List 2 Only</option>
+          <option value="verbs_phrases">Verbs &amp; Phrases Only</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="roundSizeSelect">Pairs per Round</label>
+        <select id="roundSizeSelect">
+          <option value="6">6 pairs</option>
+          <option value="8" selected>8 pairs</option>
+          <option value="10">10 pairs</option>
+          <option value="12">12 pairs</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="newRoundBtn" type="button">New Random Round</button>
+        <button class="btn-accent" id="practiceWrongBtn" type="button" disabled>Practice Wrong (0)</button>
+        <button class="btn-hint" id="hintBtn" type="button">Show Hint</button>
+        <button class="btn-outline" id="revealBtn" type="button">Reveal All</button>
+      </div>
+    </section>
+
+    <section class="hud" aria-label="Scoreboard">
+      <div class="stats">
+        <div class="stat">
+          <span class="val" id="scoreVal">0</span>
+          <span class="lbl">Score</span>
+        </div>
+        <div class="stat stat-ok">
+          <span class="val" id="correctVal">0</span>
+          <span class="lbl">Correct</span>
+        </div>
+        <div class="stat stat-err">
+          <span class="val" id="mistakesVal">0</span>
+          <span class="lbl">Mistakes</span>
+        </div>
+        <div class="stat stat-streak">
+          <span class="val" id="streakVal">0</span>
+          <span class="lbl">Streak</span>
+        </div>
+        <div class="stat">
+          <span class="val" id="timerVal">0:00</span>
+          <span class="lbl">Time</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0 / 0 matched</div>
+      </div>
+    </section>
+
+    <div class="feedback" id="feedbackBanner" role="status" aria-live="polite">
+      <span class="icon">💡</span>
+      <span class="msg">Select a Turkish word on the left and its English translation on the right (in either order).</span>
+    </div>
+
+    <main class="board" aria-label="Matching board">
+      <section class="column" aria-label="Turkish words">
+        <div class="col-header">
+          <h2>Türkçe</h2>
+          <span>Left Column</span>
+        </div>
+        <div id="turkishList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
+
+      <section class="column" aria-label="English translations">
+        <div class="col-header en">
+          <h2>English</h2>
+          <span>Shuffled</span>
+        </div>
+        <div id="englishList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </section>
+    </main>
+
+    <section class="review-card" id="reviewCard" aria-label="Mistakes review">
+      <h3>
+        <span>Words Missed This Session (Click "Practice Wrong" to retry)</span>
+        <button class="btn-outline" id="clearMistakesBtn" type="button" style="padding:4px 10px; font-size:0.78rem;">Clear List</button>
+      </h3>
+      <div class="review-list" id="reviewList"></div>
+    </section>
+  </div>
+
+  <!-- Round Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Round Complete! 🎉</h2>
+      <p class="subtitle" id="modalSubtitle">Great work matching all the Turkish words.</p>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span class="m-val" id="modalAccuracy">100%</span>
+          <span class="m-lbl">Accuracy</span>
+        </div>
+        <div class="modal-stat">
+          <span class="m-val" id="modalTime">0:00</span>
+          <span class="m-lbl">Time</span>
+        </div>
+        <div class="modal-stat">
+          <span class="m-val" id="modalMistakes">0</span>
+          <span class="m-lbl">Mistakes</span>
+        </div>
+      </div>
+
+      <div class="modal-missed" id="modalMissedBox" style="display:none;">
+        <h4>Words to Review</h4>
+        <table class="missed-table" id="modalMissedTable"></table>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-outline" id="modalCloseBtn" type="button">Close</button>
+        <button class="btn-accent" id="modalRetryBtn" type="button" style="display:none;">Retry Missed Words</button>
+        <button class="btn-primary" id="modalNewBtn" type="button">New Random Round</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete vocabulary bank from List 1 and List 2
+    const VOCAB_BANK = [
+      // List 1 Nouns (İSİMLER)
+      { tr: "ad (isim)", en: "name", list: "list1", cat: "Noun" },
+      { tr: "ağaç", en: "tree", list: "list1", cat: "Noun" },
+      { tr: "akşam", en: "evening", list: "list1", cat: "Noun" },
+      { tr: "alkol", en: "alcohol", list: "list1", cat: "Noun" },
+      { tr: "Almanya", en: "Germany", list: "list1", cat: "Noun" },
+      { tr: "anneler günü", en: "Mother's Day", list: "list1", cat: "Noun" },
+      { tr: "araba", en: "car", list: "list1", cat: "Noun" },
+      { tr: "arkadaş", en: "friend", list: "list1", cat: "Noun" },
+      { tr: "avukat", en: "lawyer", list: "list1", cat: "Noun" },
+      { tr: "Avusturya", en: "Austria", list: "list1", cat: "Noun" },
+      { tr: "az", en: "few / little", list: "list1", cat: "Noun" },
+      { tr: "baba", en: "father", list: "list1", cat: "Noun" },
+      { tr: "bahçe", en: "garden", list: "list1", cat: "Noun" },
+      { tr: "balık", en: "fish", list: "list1", cat: "Noun" },
+      { tr: "banka", en: "bank", list: "list1", cat: "Noun" },
+      { tr: "bardak", en: "glass / cup", list: "list1", cat: "Noun" },
+      { tr: "bay", en: "Mr. / gentleman", list: "list1", cat: "Noun" },
+      { tr: "bayan", en: "Mrs. / lady", list: "list1", cat: "Noun" },
+      { tr: "bayram", en: "holiday / festival", list: "list1", cat: "Noun" },
+      { tr: "bebek", en: "baby", list: "list1", cat: "Noun" },
+      { tr: "bey", en: "sir / gentleman", list: "list1", cat: "Noun" },
+      { tr: "bilet", en: "ticket", list: "list1", cat: "Noun" },
+      { tr: "bilgisayar", en: "computer", list: "list1", cat: "Noun" },
+      { tr: "bulaşık", en: "dirty dishes", list: "list1", cat: "Noun" },
+      { tr: "büro", en: "office", list: "list1", cat: "Noun" },
+      { tr: "büyük", en: "big / large", list: "list1", cat: "Noun" },
+      { tr: "cami", en: "mosque", list: "list1", cat: "Noun" },
+      { tr: "cevap", en: "answer", list: "list1", cat: "Noun" },
+      { tr: "cetvel", en: "ruler", list: "list1", cat: "Noun" },
+      { tr: "ceviz", en: "walnut", list: "list1", cat: "Noun" },
+      { tr: "çamaşır", en: "laundry", list: "list1", cat: "Noun" },
+      { tr: "çanta", en: "bag", list: "list1", cat: "Noun" },
+      { tr: "çarşı", en: "market / bazaar", list: "list1", cat: "Noun" },
+      { tr: "çay", en: "tea", list: "list1", cat: "Noun" },
+      { tr: "çiçek", en: "flower", list: "list1", cat: "Noun" },
+      { tr: "Çin", en: "China", list: "list1", cat: "Noun" },
+      { tr: "çocuk", en: "child", list: "list1", cat: "Noun" },
+      { tr: "çok", en: "many / much / very", list: "list1", cat: "Noun" },
+      { tr: "defter", en: "notebook", list: "list1", cat: "Noun" },
+      { tr: "deniz", en: "sea", list: "list1", cat: "Noun" },
+      { tr: "ders", en: "lesson / class", list: "list1", cat: "Noun" },
+      { tr: "doğum günü", en: "birthday", list: "list1", cat: "Noun" },
+      { tr: "doktor", en: "doctor", list: "list1", cat: "Noun" },
+      { tr: "dolap", en: "cupboard / wardrobe", list: "list1", cat: "Noun" },
+      { tr: "düğün", en: "wedding", list: "list1", cat: "Noun" },
+      { tr: "eczane", en: "pharmacy", list: "list1", cat: "Noun" },
+      { tr: "ekmek", en: "bread", list: "list1", cat: "Noun" },
+      { tr: "elbise", en: "dress / clothes", list: "list1", cat: "Noun" },
+      { tr: "elma", en: "apple", list: "list1", cat: "Noun" },
+      { tr: "erkek", en: "man / male", list: "list1", cat: "Noun" },
+      { tr: "ev", en: "house / home", list: "list1", cat: "Noun" },
+      { tr: "fare", en: "mouse", list: "list1", cat: "Noun" },
+      { tr: "fındık", en: "hazelnut", list: "list1", cat: "Noun" },
+      { tr: "fırça", en: "brush", list: "list1", cat: "Noun" },
+      { tr: "film", en: "movie / film", list: "list1", cat: "Noun" },
+      { tr: "Fransa", en: "France", list: "list1", cat: "Noun" },
+      { tr: "futbolcu", en: "football player", list: "list1", cat: "Noun" },
+      { tr: "garson", en: "waiter", list: "list1", cat: "Noun" },
+      { tr: "göz", en: "eye", list: "list1", cat: "Noun" },
+      { tr: "gül", en: "rose", list: "list1", cat: "Noun" },
+      { tr: "güzel", en: "beautiful", list: "list1", cat: "Noun" },
+      { tr: "hâl", en: "state / condition", list: "list1", cat: "Noun" },
+      { tr: "halı", en: "carpet / rug", list: "list1", cat: "Noun" },
+      { tr: "hanım", en: "lady / ma'am", list: "list1", cat: "Noun" },
+      { tr: "hastalık", en: "illness / disease", list: "list1", cat: "Noun" },
+      { tr: "havuç", en: "carrot", list: "list1", cat: "Noun" },
+      { tr: "hayal", en: "dream / imagination", list: "list1", cat: "Noun" },
+      { tr: "hemşire", en: "nurse", list: "list1", cat: "Noun" },
+      { tr: "hiç", en: "nothing / none", list: "list1", cat: "Noun" },
+      { tr: "ıspanak", en: "spinach", list: "list1", cat: "Noun" },
+      { tr: "ızgara", en: "grill / grilled", list: "list1", cat: "Noun" },
+      { tr: "ideal", en: "ideal", list: "list1", cat: "Noun" },
+      { tr: "inek", en: "cow", list: "list1", cat: "Noun" },
+      { tr: "İngiltere", en: "England", list: "list1", cat: "Noun" },
+      { tr: "insan", en: "human / person", list: "list1", cat: "Noun" },
+      { tr: "İspanya", en: "Spain", list: "list1", cat: "Noun" },
+      { tr: "iş", en: "work / job", list: "list1", cat: "Noun" },
+      { tr: "İtalya", en: "Italy", list: "list1", cat: "Noun" },
+      { tr: "Japonya", en: "Japan", list: "list1", cat: "Noun" },
+      { tr: "jeton", en: "token / coin", list: "list1", cat: "Noun" },
+      { tr: "jilet", en: "razor blade", list: "list1", cat: "Noun" },
+      { tr: "kadın", en: "woman", list: "list1", cat: "Noun" },
+      { tr: "kafe", en: "cafe", list: "list1", cat: "Noun" },
+      { tr: "kahve", en: "coffee", list: "list1", cat: "Noun" },
+      { tr: "kalabalık", en: "crowd / crowded", list: "list1", cat: "Noun" },
+      { tr: "kalem", en: "pen / pencil", list: "list1", cat: "Noun" },
+      { tr: "kalp", en: "heart", list: "list1", cat: "Noun" },
+      { tr: "kapı", en: "door", list: "list1", cat: "Noun" },
+      { tr: "kedi", en: "cat", list: "list1", cat: "Noun" },
+      { tr: "kız", en: "girl", list: "list1", cat: "Noun" },
+      { tr: "kira", en: "rent", list: "list1", cat: "Noun" },
+      { tr: "kişi", en: "person", list: "list1", cat: "Noun" },
+      { tr: "kitap", en: "book", list: "list1", cat: "Noun" },
+      { tr: "koltuk", en: "armchair / seat", list: "list1", cat: "Noun" },
+      { tr: "Kore", en: "Korea", list: "list1", cat: "Noun" },
+      { tr: "köpek", en: "dog", list: "list1", cat: "Noun" },
+      { tr: "köy", en: "village", list: "list1", cat: "Noun" },
+      { tr: "kuş", en: "bird", list: "list1", cat: "Noun" },
+      { tr: "kutu", en: "box", list: "list1", cat: "Noun" },
+      { tr: "kütüphane", en: "library", list: "list1", cat: "Noun" },
+      { tr: "lale", en: "tulip", list: "list1", cat: "Noun" },
+      { tr: "limon", en: "lemon", list: "list1", cat: "Noun" },
+      { tr: "lokanta", en: "restaurant", list: "list1", cat: "Noun" },
+      { tr: "lütfen", en: "please", list: "list1", cat: "Noun" },
+      { tr: "mağaza", en: "store / shop", list: "list1", cat: "Noun" },
+      { tr: "makas", en: "scissors", list: "list1", cat: "Noun" },
+      { tr: "masa", en: "table", list: "list1", cat: "Noun" },
+      { tr: "merdiven", en: "stairs / ladder", list: "list1", cat: "Noun" },
+      { tr: "meşgul", en: "busy", list: "list1", cat: "Noun" },
+      { tr: "metro", en: "subway / metro", list: "list1", cat: "Noun" },
+      { tr: "millet", en: "nation", list: "list1", cat: "Noun" },
+      { tr: "misal", en: "example", list: "list1", cat: "Noun" },
+      { tr: "mühendis", en: "engineer", list: "list1", cat: "Noun" },
+      { tr: "nar", en: "pomegranate", list: "list1", cat: "Noun" },
+      { tr: "Nijerya", en: "Nigeria", list: "list1", cat: "Noun" },
+      { tr: "numara", en: "number", list: "list1", cat: "Noun" },
+      { tr: "oda", en: "room", list: "list1", cat: "Noun" },
+      { tr: "orman", en: "forest", list: "list1", cat: "Noun" },
+      { tr: "otel", en: "hotel", list: "list1", cat: "Noun" },
+      { tr: "otobüs", en: "bus", list: "list1", cat: "Noun" },
+      { tr: "öğrenci", en: "student", list: "list1", cat: "Noun" },
+      { tr: "öğretmen", en: "teacher", list: "list1", cat: "Noun" },
+      { tr: "ördek", en: "duck", list: "list1", cat: "Noun" },
+      { tr: "paket", en: "package", list: "list1", cat: "Noun" },
+      { tr: "para", en: "money", list: "list1", cat: "Noun" },
+      { tr: "pardösü", en: "overcoat", list: "list1", cat: "Noun" },
+      { tr: "park", en: "park / parking", list: "list1", cat: "Noun" },
+      { tr: "patates", en: "potato", list: "list1", cat: "Noun" },
+      { tr: "pencere", en: "window", list: "list1", cat: "Noun" },
+      { tr: "petrol", en: "oil / petrol", list: "list1", cat: "Noun" },
+      { tr: "piyano", en: "piano", list: "list1", cat: "Noun" },
+      { tr: "polis", en: "police", list: "list1", cat: "Noun" },
+      { tr: "portakal", en: "orange", list: "list1", cat: "Noun" },
+      { tr: "postacı", en: "postman", list: "list1", cat: "Noun" },
+      { tr: "radyo", en: "radio", list: "list1", cat: "Noun" },
+      { tr: "resim", en: "picture", list: "list1", cat: "Noun" },
+      { tr: "rol", en: "role", list: "list1", cat: "Noun" },
+      { tr: "roman", en: "novel", list: "list1", cat: "Noun" },
+      { tr: "Rusya", en: "Russia", list: "list1", cat: "Noun" },
+      { tr: "saat", en: "hour / clock / watch", list: "list1", cat: "Noun" },
+      { tr: "sabah", en: "morning", list: "list1", cat: "Noun" },
+      { tr: "salon", en: "living room / hall", list: "list1", cat: "Noun" },
+      { tr: "sandalye", en: "chair", list: "list1", cat: "Noun" },
+      { tr: "sembol", en: "symbol", list: "list1", cat: "Noun" },
+      { tr: "seyahat", en: "travel / trip", list: "list1", cat: "Noun" },
+      { tr: "sıra", en: "desk / line / turn", list: "list1", cat: "Noun" },
+      { tr: "silgi", en: "eraser", list: "list1", cat: "Noun" },
+      { tr: "sokak", en: "street", list: "list1", cat: "Noun" },
+      { tr: "soru", en: "question", list: "list1", cat: "Noun" },
+      { tr: "sorun", en: "problem", list: "list1", cat: "Noun" },
+      { tr: "sözlük", en: "dictionary", list: "list1", cat: "Noun" },
+      { tr: "Suriye", en: "Syria", list: "list1", cat: "Noun" },
+      { tr: "şarkıcı", en: "singer", list: "list1", cat: "Noun" },
+      { tr: "şemsiye", en: "umbrella", list: "list1", cat: "Noun" },
+      { tr: "şişe", en: "bottle", list: "list1", cat: "Noun" },
+      { tr: "tahta", en: "board / wood", list: "list1", cat: "Noun" },
+      { tr: "tavuk", en: "chicken", list: "list1", cat: "Noun" },
+      { tr: "telefon", en: "telephone", list: "list1", cat: "Noun" },
+      { tr: "temiz", en: "clean", list: "list1", cat: "Noun" },
+      { tr: "top", en: "ball", list: "list1", cat: "Noun" },
+      { tr: "turist", en: "tourist", list: "list1", cat: "Noun" },
+      { tr: "Türkiye", en: "Turkey", list: "list1", cat: "Noun" },
+      { tr: "uçak", en: "airplane", list: "list1", cat: "Noun" },
+      { tr: "uçurtma", en: "kite", list: "list1", cat: "Noun" },
+      { tr: "üzüm", en: "grape", list: "list1", cat: "Noun" },
+      { tr: "vagon", en: "wagon / carriage", list: "list1", cat: "Noun" },
+      { tr: "vazo", en: "vase", list: "list1", cat: "Noun" },
+      { tr: "yabancı", en: "foreigner / stranger", list: "list1", cat: "Noun" },
+      { tr: "yemek", en: "food / meal", list: "list1", cat: "Noun" },
+      { tr: "yeni yıl", en: "New Year", list: "list1", cat: "Noun" },
+      { tr: "yıldız", en: "star", list: "list1", cat: "Noun" },
+      { tr: "yüzük", en: "ring", list: "list1", cat: "Noun" },
+      { tr: "zeytin", en: "olive", list: "list1", cat: "Noun" },
+      { tr: "zürafa", en: "giraffe", list: "list1", cat: "Noun" },
+
+      // List 1 Verbs (FİİLLER)
+      { tr: "etmek", en: "to do / make", list: "list1", cat: "Verb" },
+      { tr: "gelmek", en: "to come", list: "list1", cat: "Verb" },
+      { tr: "görüşmek", en: "to meet / see each other", list: "list1", cat: "Verb" },
+      { tr: "olmak", en: "to be / become", list: "list1", cat: "Verb" },
+
+      // List 1 Phrases (KALIP İFADELER)
+      { tr: "Affedersiniz.", en: "Excuse me.", list: "list1", cat: "Phrase" },
+      { tr: "Afiyet olsun.", en: "Enjoy your meal.", list: "list1", cat: "Phrase" },
+      { tr: "Bol şanslar.", en: "Good luck.", list: "list1", cat: "Phrase" },
+      { tr: "Çok yaşa.", en: "Bless you.", list: "list1", cat: "Phrase" },
+      { tr: "Geçmiş olsun.", en: "Get well soon.", list: "list1", cat: "Phrase" },
+      { tr: "Görüşmek üzere.", en: "See you later.", list: "list1", cat: "Phrase" },
+      { tr: "Güle güle.", en: "Goodbye (to one leaving).", list: "list1", cat: "Phrase" },
+      { tr: "Günaydın.", en: "Good morning.", list: "list1", cat: "Phrase" },
+      { tr: "Hoş bulduk.", en: "Glad to be here.", list: "list1", cat: "Phrase" },
+      { tr: "Hoş geldin.", en: "Welcome.", list: "list1", cat: "Phrase" },
+      { tr: "Hoşça kal.", en: "Goodbye (to one staying).", list: "list1", cat: "Phrase" },
+      { tr: "Lütfen.", en: "Please.", list: "list1", cat: "Phrase" },
+      { tr: "Merhaba.", en: "Hello.", list: "list1", cat: "Phrase" },
+      { tr: "Özür dilerim.", en: "I'm sorry.", list: "list1", cat: "Phrase" },
+      { tr: "Rica ederim.", en: "You're welcome.", list: "list1", cat: "Phrase" },
+      { tr: "Tamam.", en: "Okay.", list: "list1", cat: "Phrase" },
+      { tr: "Tebrikler.", en: "Congratulations.", list: "list1", cat: "Phrase" },
+      { tr: "Üzgünüm.", en: "I'm sad / sorry.", list: "list1", cat: "Phrase" },
+
+      // List 2 Words (İSİMLER)
+      { tr: "aç", en: "hungry", list: "list2", cat: "Word" },
+      { tr: "açık", en: "open", list: "list2", cat: "Word" },
+      { tr: "adres", en: "address", list: "list2", cat: "Word" },
+      { tr: "alışveriş", en: "shopping", list: "list2", cat: "Word" },
+      { tr: "alışveriş merkezi", en: "shopping mall", list: "list2", cat: "Word" },
+      { tr: "alt", en: "under / bottom", list: "list2", cat: "Word" },
+      { tr: "anahtar", en: "key", list: "list2", cat: "Word" },
+      { tr: "artı", en: "plus", list: "list2", cat: "Word" },
+      { tr: "ay", en: "month / moon", list: "list2", cat: "Word" },
+      { tr: "bekâr", en: "single (unmarried)", list: "list2", cat: "Word" },
+      { tr: "bina", en: "building", list: "list2", cat: "Word" },
+      { tr: "birçok", en: "many / several", list: "list2", cat: "Word" },
+      { tr: "boş", en: "empty", list: "list2", cat: "Word" },
+      { tr: "bölü", en: "divided by", list: "list2", cat: "Word" },
+      { tr: "bugün", en: "today", list: "list2", cat: "Word" },
+      { tr: "burada", en: "here", list: "list2", cat: "Word" },
+      { tr: "bütün", en: "whole / all", list: "list2", cat: "Word" },
+      { tr: "cesur", en: "brave", list: "list2", cat: "Word" },
+      { tr: "ciddi", en: "serious", list: "list2", cat: "Word" },
+      { tr: "çalışkan", en: "hardworking", list: "list2", cat: "Word" },
+      { tr: "çarpı", en: "multiplied by", list: "list2", cat: "Word" },
+      { tr: "çirkin", en: "ugly", list: "list2", cat: "Word" },
+      { tr: "çöp kutusu", en: "trash can", list: "list2", cat: "Word" },
+      { tr: "çünkü", en: "because", list: "list2", cat: "Word" },
+      { tr: "dağınık", en: "messy", list: "list2", cat: "Word" },
+      { tr: "dar", en: "narrow / tight", list: "list2", cat: "Word" },
+      { tr: "dergi", en: "magazine", list: "list2", cat: "Word" },
+      { tr: "dikkatli", en: "careful", list: "list2", cat: "Word" },
+      { tr: "dikkatsiz", en: "careless", list: "list2", cat: "Word" },
+      { tr: "doğum tarihi", en: "date of birth", list: "list2", cat: "Word" },
+      { tr: "dolu", en: "full", list: "list2", cat: "Word" },
+      { tr: "domates", en: "tomato", list: "list2", cat: "Word" },
+      { tr: "dosya", en: "file / folder", list: "list2", cat: "Word" },
+      { tr: "durak", en: "bus stop", list: "list2", cat: "Word" },
+      { tr: "duvar", en: "wall", list: "list2", cat: "Word" },
+      { tr: "düzenli", en: "tidy / organized", list: "list2", cat: "Word" },
+      { tr: "eczacı", en: "pharmacist", list: "list2", cat: "Word" },
+      { tr: "eğlenceli", en: "fun / enjoyable", list: "list2", cat: "Word" },
+      { tr: "eksi", en: "minus", list: "list2", cat: "Word" },
+      { tr: "evli", en: "married", list: "list2", cat: "Word" },
+      { tr: "fakir", en: "poor", list: "list2", cat: "Word" },
+      { tr: "fark", en: "difference", list: "list2", cat: "Word" },
+      { tr: "fırın", en: "bakery / oven", list: "list2", cat: "Word" },
+      { tr: "gazete", en: "newspaper", list: "list2", cat: "Word" },
+      { tr: "genç", en: "young", list: "list2", cat: "Word" },
+      { tr: "genellikle", en: "usually", list: "list2", cat: "Word" },
+      { tr: "geniş", en: "wide / spacious", list: "list2", cat: "Word" },
+      { tr: "güçlü", en: "strong", list: "list2", cat: "Word" },
+      { tr: "güçsüz", en: "weak", list: "list2", cat: "Word" },
+      { tr: "gün", en: "day", list: "list2", cat: "Word" },
+      { tr: "gündüz", en: "daytime", list: "list2", cat: "Word" },
+      { tr: "hafta sonu", en: "weekend", list: "list2", cat: "Word" },
+      { tr: "hasta", en: "sick / patient", list: "list2", cat: "Word" },
+      { tr: "hastane", en: "hospital", list: "list2", cat: "Word" },
+      { tr: "her", en: "every", list: "list2", cat: "Word" },
+      { tr: "her zaman", en: "always", list: "list2", cat: "Word" },
+      { tr: "hızlı", en: "fast", list: "list2", cat: "Word" },
+      { tr: "içecek", en: "beverage / drink", list: "list2", cat: "Word" },
+      { tr: "istasyon", en: "station", list: "list2", cat: "Word" },
+      { tr: "kaç", en: "how many", list: "list2", cat: "Word" },
+      { tr: "kaçıncı", en: "which (order)", list: "list2", cat: "Word" },
+      { tr: "kantin", en: "canteen", list: "list2", cat: "Word" },
+      { tr: "kapalı", en: "closed", list: "list2", cat: "Word" },
+      { tr: "kasap", en: "butcher", list: "list2", cat: "Word" },
+      { tr: "kasiyer", en: "cashier", list: "list2", cat: "Word" },
+      { tr: "kat", en: "floor / story", list: "list2", cat: "Word" },
+      { tr: "kırmızı", en: "red", list: "list2", cat: "Word" },
+      { tr: "kıskanç", en: "jealous", list: "list2", cat: "Word" },
+      { tr: "kibar", en: "polite", list: "list2", cat: "Word" },
+      { tr: "kilo", en: "kilogram", list: "list2", cat: "Word" },
+      { tr: "kitaplık", en: "bookshelf", list: "list2", cat: "Word" },
+      { tr: "kolay", en: "easy", list: "list2", cat: "Word" },
+      { tr: "komik", en: "funny", list: "list2", cat: "Word" },
+      { tr: "konuşkan", en: "talkative", list: "list2", cat: "Word" },
+      { tr: "koridor", en: "corridor", list: "list2", cat: "Word" },
+      { tr: "kötü", en: "bad", list: "list2", cat: "Word" },
+      { tr: "kuaför", en: "hairdresser", list: "list2", cat: "Word" },
+      { tr: "kuyumcu", en: "jeweler", list: "list2", cat: "Word" },
+      { tr: "lamba", en: "lamp", list: "list2", cat: "Word" },
+      { tr: "mahalle", en: "neighborhood", list: "list2", cat: "Word" },
+      { tr: "manav", en: "greengrocer", list: "list2", cat: "Word" },
+      { tr: "market", en: "market", list: "list2", cat: "Word" },
+      { tr: "mutfak", en: "kitchen", list: "list2", cat: "Word" },
+      { tr: "mutlu", en: "happy", list: "list2", cat: "Word" },
+      { tr: "mutsuz", en: "unhappy", list: "list2", cat: "Word" },
+      { tr: "nerede", en: "where", list: "list2", cat: "Word" },
+      { tr: "nesne", en: "object", list: "list2", cat: "Word" },
+      { tr: "niçin", en: "why", list: "list2", cat: "Word" },
+      { tr: "ocak", en: "January / stove", list: "list2", cat: "Word" },
+      { tr: "ofis", en: "office", list: "list2", cat: "Word" },
+      { tr: "orada", en: "there", list: "list2", cat: "Word" },
+      { tr: "öğleden sonra", en: "afternoon", list: "list2", cat: "Word" },
+      { tr: "önemli", en: "important", list: "list2", cat: "Word" },
+      { tr: "önemsiz", en: "unimportant", list: "list2", cat: "Word" },
+      { tr: "pahalı", en: "expensive", list: "list2", cat: "Word" },
+      { tr: "pastane", en: "pastry shop", list: "list2", cat: "Word" },
+      { tr: "pembe", en: "pink", list: "list2", cat: "Word" },
+      { tr: "postane", en: "post office", list: "list2", cat: "Word" },
+      { tr: "projektör", en: "projector", list: "list2", cat: "Word" },
+      { tr: "psikolog", en: "psychologist", list: "list2", cat: "Word" },
+      { tr: "resepsiyonist", en: "receptionist", list: "list2", cat: "Word" },
+      { tr: "sakin", en: "calm / quiet", list: "list2", cat: "Word" },
+      { tr: "sayı", en: "number", list: "list2", cat: "Word" },
+      { tr: "sehpa", en: "coffee table", list: "list2", cat: "Word" },
+      { tr: "sekreter", en: "secretary", list: "list2", cat: "Word" },
+      { tr: "semt", en: "district", list: "list2", cat: "Word" },
+      { tr: "sessiz", en: "silent / quiet", list: "list2", cat: "Word" },
+      { tr: "sıcak", en: "hot", list: "list2", cat: "Word" },
+      { tr: "sıfat", en: "adjective", list: "list2", cat: "Word" },
+      { tr: "sinirli", en: "nervous / angry", list: "list2", cat: "Word" },
+      { tr: "sosyal", en: "social", list: "list2", cat: "Word" },
+      { tr: "şehir", en: "city", list: "list2", cat: "Word" },
+      { tr: "şimdi", en: "now", list: "list2", cat: "Word" },
+      { tr: "şişman", en: "fat", list: "list2", cat: "Word" },
+      { tr: "tabak", en: "plate", list: "list2", cat: "Word" },
+      { tr: "tarih", en: "date / history", list: "list2", cat: "Word" },
+      { tr: "tatil", en: "holiday / vacation", list: "list2", cat: "Word" },
+      { tr: "tehlikeli", en: "dangerous", list: "list2", cat: "Word" },
+      { tr: "tembel", en: "lazy", list: "list2", cat: "Word" },
+      { tr: "tezgâhtar", en: "shop assistant", list: "list2", cat: "Word" },
+      { tr: "tuzlu", en: "salty", list: "list2", cat: "Word" },
+      { tr: "ucuz", en: "cheap", list: "list2", cat: "Word" },
+      { tr: "uzak", en: "far", list: "list2", cat: "Word" },
+      { tr: "üst", en: "top / over", list: "list2", cat: "Word" },
+      { tr: "var", en: "there is / exists", list: "list2", cat: "Word" },
+      { tr: "yakın", en: "near / close", list: "list2", cat: "Word" },
+      { tr: "yastık", en: "pillow", list: "list2", cat: "Word" },
+      { tr: "yaş", en: "age", list: "list2", cat: "Word" },
+      { tr: "yaşlı", en: "old (person)", list: "list2", cat: "Word" },
+      { tr: "yavaş", en: "slow", list: "list2", cat: "Word" },
+      { tr: "yazı tahtası", en: "blackboard / whiteboard", list: "list2", cat: "Word" },
+      { tr: "yer", en: "place", list: "list2", cat: "Word" },
+      { tr: "yıl", en: "year", list: "list2", cat: "Word" },
+      { tr: "yiyecek", en: "food", list: "list2", cat: "Word" },
+      { tr: "yoğun", en: "busy / intense", list: "list2", cat: "Word" },
+      { tr: "yok", en: "there isn't / none", list: "list2", cat: "Word" },
+      { tr: "yorgun", en: "tired", list: "list2", cat: "Word" },
+      { tr: "zamir", en: "pronoun", list: "list2", cat: "Word" },
+      { tr: "zayıf", en: "thin / weak", list: "list2", cat: "Word" },
+      { tr: "zengin", en: "rich", list: "list2", cat: "Word" },
+
+      // List 2 Verbs
+      { tr: "aramak", en: "to look for / call", list: "list2", cat: "Verb" }
+    ].map((item, idx) => ({ ...item, id: idx }));
+
+    // State
+    let roundPairs = [];
+    let matchedIds = new Set();
+    let roundMissed = new Map(); // id -> item
+    let sessionMissed = new Map(); // id -> item
+    let selectedTrId = null;
+    let selectedEnId = null;
+    let score = 0;
+    let correctCount = 0;
+    let mistakeCount = 0;
+    let streak = 0;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let isLocked = false;
+    let isRevealed = false;
+
+    // DOM Elements
+    const categorySelect = document.getElementById("categorySelect");
+    const roundSizeSelect = document.getElementById("roundSizeSelect");
+    const newRoundBtn = document.getElementById("newRoundBtn");
+    const practiceWrongBtn = document.getElementById("practiceWrongBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const revealBtn = document.getElementById("revealBtn");
+    const clearMistakesBtn = document.getElementById("clearMistakesBtn");
+
+    const poolBadge = document.getElementById("poolBadge");
+    const scoreVal = document.getElementById("scoreVal");
+    const correctVal = document.getElementById("correctVal");
+    const mistakesVal = document.getElementById("mistakesVal");
+    const streakVal = document.getElementById("streakVal");
+    const timerVal = document.getElementById("timerVal");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+
+    const turkishList = document.getElementById("turkishList");
+    const englishList = document.getElementById("englishList");
+    const reviewCard = document.getElementById("reviewCard");
+    const reviewList = document.getElementById("reviewList");
+
+    const summaryModal = document.getElementById("summaryModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalAccuracy = document.getElementById("modalAccuracy");
+    const modalTime = document.getElementById("modalTime");
+    const modalMistakes = document.getElementById("modalMistakes");
+    const modalMissedBox = document.getElementById("modalMissedBox");
+    const modalMissedTable = document.getElementById("modalMissedTable");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const modalRetryBtn = document.getElementById("modalRetryBtn");
+    const modalNewBtn = document.getElementById("modalNewBtn");
+
+    // Utilities
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function getFilteredPool() {
+      const cat = categorySelect.value;
+      if (cat === "list1") return VOCAB_BANK.filter(w => w.list === "list1");
+      if (cat === "list2") return VOCAB_BANK.filter(w => w.list === "list2");
+      if (cat === "verbs_phrases") return VOCAB_BANK.filter(w => w.cat === "Verb" || w.cat === "Phrase");
+      return VOCAB_BANK;
+    }
+
+    function speakTurkish(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "tr-TR";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Silently ignore if speech synthesis is unavailable
+      }
+    }
+
+    function setFeedback(type, icon, htmlMsg) {
+      feedbackBanner.className = "feedback" + (type ? " " + type : "");
+      feedbackBanner.innerHTML = `<span class="icon">${icon}</span><span class="msg">${htmlMsg}</span>`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerSeconds = 0;
+      timerVal.textContent = "0:00";
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        timerVal.textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateHUD() {
+      scoreVal.textContent = score;
+      correctVal.textContent = correctCount;
+      mistakesVal.textContent = mistakeCount;
+      streakVal.textContent = streak;
+      const total = roundPairs.length;
+      const done = matchedIds.size;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressFill.style.width = `${pct}%`;
+      progressText.textContent = `${done} / ${total} matched`;
+
+      const missedCount = sessionMissed.size;
+      practiceWrongBtn.disabled = missedCount === 0;
+      practiceWrongBtn.textContent = `Practice Wrong (${missedCount})`;
+
+      renderReviewPanel();
+    }
+
+    function renderReviewPanel() {
+      if (sessionMissed.size === 0) {
+        reviewCard.classList.remove("visible");
+        reviewList.innerHTML = "";
+        return;
+      }
+      reviewCard.classList.add("visible");
+      reviewList.innerHTML = "";
+      sessionMissed.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = "review-chip";
+        chip.innerHTML = `<strong>${escapeHtml(item.tr)}</strong> = ${escapeHtml(item.en)}`;
+        reviewList.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll(".word-card.hint-highlight").forEach(el => el.classList.remove("hint-highlight"));
+    }
+
+    function renderBoard() {
+      turkishList.innerHTML = "";
+      englishList.innerHTML = "";
+
+      const trItems = shuffle(roundPairs);
+      const enItems = shuffle(roundPairs);
+      const canSpeak = "speechSynthesis" in window;
+
+      trItems.forEach(item => {
+        const btn = document.createElement("div");
+        btn.className = "word-card";
+        btn.setAttribute("role", "button");
+        btn.setAttribute("tabindex", "0");
+        btn.dataset.id = item.id;
+        btn.dataset.side = "tr";
+
+        const main = document.createElement("div");
+        main.className = "word-main";
+        main.innerHTML = `
+          <span class="word-text">${escapeHtml(item.tr)}</span>
+          <span class="word-meta">${item.list === "list1" ? "List 1" : "List 2"} • ${escapeHtml(item.cat)}</span>
+        `;
+        btn.appendChild(main);
+
+        if (canSpeak) {
+          const spk = document.createElement("button");
+          spk.type = "button";
+          spk.className = "speak-btn";
+          spk.title = "Listen in Turkish";
+          spk.setAttribute("aria-label", `Pronounce ${item.tr}`);
+          spk.textContent = "🔊";
+          spk.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakTurkish(item.tr);
+          });
+          btn.appendChild(spk);
+        }
+
+        const status = document.createElement("span");
+        status.className = "status-icon";
+        btn.appendChild(status);
+
+        btn.addEventListener("click", () => handleCardClick("tr", item.id));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardClick("tr", item.id);
+          }
+        });
+        turkishList.appendChild(btn);
+      });
+
+      enItems.forEach(item => {
+        const btn = document.createElement("div");
+        btn.className = "word-card";
+        btn.setAttribute("role", "button");
+        btn.setAttribute("tabindex", "0");
+        btn.dataset.id = item.id;
+        btn.dataset.side = "en";
+
+        const main = document.createElement("div");
+        main.className = "word-main";
+        main.innerHTML = `
+          <span class="word-text">${escapeHtml(item.en)}</span>
+          <span class="word-meta">English</span>
+        `;
+        btn.appendChild(main);
+
+        const status = document.createElement("span");
+        status.className = "status-icon";
+        btn.appendChild(status);
+
+        btn.addEventListener("click", () => handleCardClick("en", item.id));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardClick("en", item.id);
+          }
+        });
+        englishList.appendChild(btn);
+      });
+    }
+
+    function getCard(side, id) {
+      return document.querySelector(`.word-card[data-side="${side}"][data-id="${id}"]`);
+    }
+
+    function startNewRound(customWords = null) {
+      closeModal();
+      clearHighlights();
+      matchedIds.clear();
+      roundMissed.clear();
+      selectedTrId = null;
+      selectedEnId = null;
+      isLocked = false;
+      isRevealed = false;
+      correctCount = 0;
+      mistakeCount = 0;
+      streak = 0;
+      score = 0;
+
+      const pool = customWords && customWords.length > 0 ? customWords : getFilteredPool();
+      const desiredSize = parseInt(roundSizeSelect.value, 10) || 8;
+      const count = customWords ? customWords.length : Math.min(desiredSize, pool.length);
+
+      poolBadge.textContent = `${getFilteredPool().length} words in pool`;
+      roundPairs = shuffle(pool).slice(0, count);
+
+      renderBoard();
+      updateHUD();
+      startTimer();
+
+      if (customWords) {
+        setFeedback("info", "🎯", `Practice round started with <strong>${count}</strong> missed word${count === 1 ? "" : "s"}.`);
+      } else {
+        setFeedback("", "💡", "Select a Turkish word on the left and its English translation on the right (in either order).");
+      }
+    }
+
+    function handleCardClick(side, id) {
+      if (isLocked || isRevealed || matchedIds.has(id)) return;
+      clearHighlights();
+
+      if (side === "tr") {
+        if (selectedTrId === id) {
+          getCard("tr", id).classList.remove("selected");
+          selectedTrId = null;
+          return;
+        }
+        if (selectedTrId !== null) {
+          getCard("tr", selectedTrId)?.classList.remove("selected");
+        }
+        selectedTrId = id;
+        getCard("tr", id).classList.add("selected");
+      } else {
+        if (selectedEnId === id) {
+          getCard("en", id).classList.remove("selected");
+          selectedEnId = null;
+          return;
+        }
+        if (selectedEnId !== null) {
+          getCard("en", selectedEnId)?.classList.remove("selected");
+        }
+        selectedEnId = id;
+        getCard("en", id).classList.add("selected");
+      }
+
+      if (selectedTrId !== null && selectedEnId !== null) {
+        checkMatch(selectedTrId, selectedEnId);
+      }
+    }
+
+    function checkMatch(trId, enId) {
+      const trCard = getCard("tr", trId);
+      const enCard = getCard("en", enId);
+      const trItem = roundPairs.find(w => w.id === trId);
+
+      if (trId === enId) {
+        // Correct match
+        trCard.classList.remove("selected");
+        enCard.classList.remove("selected");
+        trCard.classList.add("matched");
+        enCard.classList.add("matched");
+        trCard.querySelector(".status-icon").textContent = "✓";
+        enCard.querySelector(".status-icon").textContent = "✓";
+
+        matchedIds.add(trId);
+        streak++;
+        correctCount++;
+        score += 10 + Math.min(streak, 5) * 2;
+
+        // If they got a previously missed word right in a practice round, keep it clear
+        if (sessionMissed.has(trId)) {
+          sessionMissed.delete(trId);
+        }
+
+        selectedTrId = null;
+        selectedEnId = null;
+        updateHUD();
+
+        setFeedback("correct", "✅", `Correct! <strong>${escapeHtml(trItem.tr)}</strong> means <strong>${escapeHtml(trItem.en)}</strong>.`);
+
+        if (matchedIds.size === roundPairs.length) {
+          stopTimer();
+          setTimeout(openSummaryModal, 450);
+        }
+      } else {
+        // Wrong match — shake & immediately show correction!
+        isLocked = true;
+        trCard.classList.remove("selected");
+        enCard.classList.remove("selected");
+        trCard.classList.add("wrong");
+        enCard.classList.add("wrong");
+
+        const correctEnCard = getCard("en", trId);
+        if (correctEnCard && !matchedIds.has(trId)) {
+          correctEnCard.classList.add("hint-highlight");
+        }
+
+        mistakeCount++;
+        streak = 0;
+        roundMissed.set(trId, trItem);
+        sessionMissed.set(trId, trItem);
+        updateHUD();
+
+        setFeedback(
+          "wrong",
+          "❌",
+          `Incorrect! <strong>"${escapeHtml(trItem.tr)}"</strong> means <strong>"${escapeHtml(trItem.en)}"</strong> (highlighted in amber).`
+        );
+
+        setTimeout(() => {
+          trCard.classList.remove("wrong");
+          enCard.classList.remove("wrong");
+          selectedTrId = null;
+          selectedEnId = null;
+          isLocked = false;
+        }, 700);
+      }
+    }
+
+    function showHint() {
+      if (isLocked || isRevealed || matchedIds.size === roundPairs.length) return;
+      clearHighlights();
+
+      let targetItem = null;
+      if (selectedTrId !== null && !matchedIds.has(selectedTrId)) {
+        targetItem = roundPairs.find(w => w.id === selectedTrId);
+      } else {
+        const remaining = roundPairs.filter(w => !matchedIds.has(w.id));
+        if (remaining.length > 0) {
+          targetItem = remaining[0];
+        }
+      }
+
+      if (!targetItem) return;
+      const trCard = getCard("tr", targetItem.id);
+      const enCard = getCard("en", targetItem.id);
+      trCard?.classList.add("hint-highlight");
+      enCard?.classList.add("hint-highlight");
+      setFeedback("info", "💡", `Hint: <strong>${escapeHtml(targetItem.tr)}</strong> matches <strong>${escapeHtml(targetItem.en)}</strong>.`);
+    }
+
+    function revealAll() {
+      if (roundPairs.length === 0) return;
+      stopTimer();
+      isRevealed = true;
+      clearHighlights();
+      roundPairs.forEach(item => {
+        const trCard = getCard("tr", item.id);
+        const enCard = getCard("en", item.id);
+        if (trCard && enCard) {
+          trCard.classList.remove("selected", "wrong");
+          enCard.classList.remove("selected", "wrong");
+          trCard.classList.add("matched");
+          enCard.classList.add("matched");
+          trCard.querySelector(".status-icon").textContent = "✓";
+          enCard.querySelector(".status-icon").textContent = "✓";
+        }
+      });
+      setFeedback("info", "👀", "All pairs revealed! Click <strong>New Random Round</strong> to play again.");
+    }
+
+    function openSummaryModal() {
+      const totalAttempts = correctCount + mistakeCount;
+      const accuracy = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 100;
+
+      modalAccuracy.textContent = `${accuracy}%`;
+      modalTime.textContent = formatTime(timerSeconds);
+      modalMistakes.textContent = mistakeCount;
+
+      if (roundMissed.size === 0) {
+        modalTitle.textContent = "Perfect Round! 🌟";
+        modalSubtitle.textContent = "You matched every word without a single mistake!";
+        modalMissedBox.style.display = "none";
+        modalRetryBtn.style.display = "none";
+      } else {
+        modalTitle.textContent = "Round Complete! 🎉";
+        modalSubtitle.textContent = `You matched all ${roundPairs.length} words. Review the ones you missed below:`;
+        modalMissedBox.style.display = "block";
+        modalRetryBtn.style.display = "inline-flex";
+        modalMissedTable.innerHTML = "";
+        roundMissed.forEach(item => {
+          const row = document.createElement("tr");
+          row.innerHTML = `<td class="tr-col">${escapeHtml(item.tr)}</td><td class="en-col">${escapeHtml(item.en)}</td>`;
+          modalMissedTable.appendChild(row);
+        });
+      }
+
+      summaryModal.classList.add("open");
+    }
+
+    function closeModal() {
+      summaryModal.classList.remove("open");
+    }
+
+    // Event Listeners
+    newRoundBtn.addEventListener("click", () => startNewRound());
+    categorySelect.addEventListener("change", () => startNewRound());
+    roundSizeSelect.addEventListener("change", () => startNewRound());
+
+    practiceWrongBtn.addEventListener("click", () => {
+      if (sessionMissed.size > 0) {
+        startNewRound(Array.from(sessionMissed.values()));
+      }
+    });
+
+    hintBtn.addEventListener("click", showHint);
+    revealBtn.addEventListener("click", revealAll);
+
+    clearMistakesBtn.addEventListener("click", () => {
+      sessionMissed.clear();
+      updateHUD();
+    });
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    modalNewBtn.addEventListener("click", () => startNewRound());
+    modalRetryBtn.addEventListener("click", () => {
+      if (roundMissed.size > 0) {
+        startNewRound(Array.from(roundMissed.values()));
+      }
+    });
+    summaryModal.addEventListener("click", (e) => {
+      if (e.target === summaryModal) closeModal();
+    });
+
+    // Boot
+    startNewRound();
+  </script>
+</body>
+</html>
